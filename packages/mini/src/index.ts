@@ -345,6 +345,7 @@ export {
   evaluateEteGenerationalMemory,
   evaluateEteCivicBridge,
   summarizeEteHouseContract,
+  attestEteHouseThroughTaproot,
 } from './ete-house.js';
 export type {
   EteMacroDimensionId,
@@ -393,6 +394,7 @@ export type {
   EteEvaluationReason,
   EteTransitionEvaluation,
   EteHouseFoldInput,
+  EteTaprootAttestationInput,
 } from './ete-house.js';
 
 export function executeOceanicosMaxExpansion(): CryptographicBlock {

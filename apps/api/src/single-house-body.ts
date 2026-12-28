@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  attestEteHouseThroughTaproot,
   buildOmegaWaterFlow,
   compressSingleBody,
   expandSingleBody,
@@ -598,5 +599,8 @@ export function foldEteHouseBody(
     identity: SINGLE_HOUSE_IDENTITY,
     mode,
     ...summary,
+    // The same five-step ΔVRØ record verdict the Taproot panel serves, attested
+    // over this fold. It stays NOT_EXECUTED and mutates nothing.
+    taproot: attestEteHouseThroughTaproot(summary),
   };
 }

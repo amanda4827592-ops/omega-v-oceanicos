@@ -78,6 +78,21 @@ curl -s -X POST http://localhost:5000/v1/taproot/kernel \
 Aliases: `/api/v1/taproot/kernel` (what the Vite dev server proxies) and
 `/taproot/kernel`.
 
+## ETE Generational House sync
+
+`attestEteHouseThroughTaproot()` in `packages/mini/src/ete-house.ts` runs one ETE
+fold through the same five steps, and `GET /v1/house/ete` returns the result as
+its `taproot` block. The attested projection is the fold's own report — version,
+house status, verified/unknown limbs, consent registry status, Sanctuary
+enforcement, and the Slice 4-7 summary statuses — and the digest is recomputed
+over exactly that text.
+
+- `VERIFIED` means the fold's projection recomputes to the digest carried with
+  it. It is not a claim that the house is healthy, deployed, or safe.
+- A fold without a known house status or a 64-hex `eteDigest` halts at `VERIFY`
+  as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
+- `execution` stays `NOT_EXECUTED` and the ledger is untouched.
+
 ## Proof boundary
 
 `VERIFIED` from this kernel means the payload is internally consistent. It is not

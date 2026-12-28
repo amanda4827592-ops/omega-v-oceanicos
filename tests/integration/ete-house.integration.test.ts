@@ -21,6 +21,8 @@ const {
   evaluateEteResourceVisibility,
   evaluateEteTransition,
   mapWorkersToEteEcology,
+  attestEteHouseThroughTaproot,
+  ETE_HOUSE_VERSION,
 } = require('../../packages/mini/dist/index.js');
 
 test('ETE 14D coordinates, Macro dimensions, and 5 household organs stay bounded without a 15th axis', () => {
@@ -200,6 +202,14 @@ test('GET /v1/house/ete and foldEteHouseBody preserve UNKNOWN household telemetr
     assert.ok(offlineBody.workerEcology.every((w: any) => w.runtimeInstances === 'UNKNOWN' && w.activeLeases === 'UNKNOWN'));
     assert.equal(offlineBody.houseBodySummary.aligned, false);
     assert.match(offlineBody.eteDigest, /^[0-9a-f]{64}$/);
+    // ΔVRØ taproot sync: the fold carries the same five-step record verdict as the panel.
+    assert.equal(offlineBody.taproot.status, 'VERIFIED');
+    assert.equal(offlineBody.taproot.halt, null);
+    assert.equal(offlineBody.taproot.execution, 'NOT_EXECUTED');
+    assert.equal(offlineBody.taproot.ledgerMutation, false);
+    assert.equal(offlineBody.taproot.steps.length, 5);
+    assert.equal(offlineBody.taproot.steps.find((step: any) => step.step === 'EXECUTE').status, 'NOT_EXECUTED');
+    assert.match(offlineBody.taproot.anchorDigest, /^[0-9a-f]{64}$/);
 
     allOnline = true;
     const onlineAliasRes = await app.inject({ method: 'GET', url: '/api/v1/house/ete' });
@@ -207,6 +217,8 @@ test('GET /v1/house/ete and foldEteHouseBody preserve UNKNOWN household telemetr
     const onlineBody = onlineAliasRes.json();
     assert.equal(onlineBody.status, 'VERIFIED');
     assert.equal(onlineBody.houseBodySummary.aligned, true);
+    assert.equal(onlineBody.taproot.status, 'VERIFIED');
+    assert.equal(onlineBody.taproot.execution, 'NOT_EXECUTED');
     // Non-collapse: online runtime ports never fabricate household telemetry, physical control, or ledger mutation.
     assert.equal(onlineBody.householdTelemetry, 'UNKNOWN');
     assert.equal(onlineBody.consentRegistryStatus, 'LOCAL_STORE_EMPTY');
@@ -1937,4 +1949,49 @@ test('ETE Slice 7 Macro-Micro Civic Bridge enforces minimization, disclosure, Sa
     await app.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('attestEteHouseThroughTaproot attests a complete ETE fold and refuses an incomplete one', () => {
+  const complete = attestEteHouseThroughTaproot({
+    version: ETE_HOUSE_VERSION,
+    status: 'UNKNOWN',
+    eteDigest: 'a'.repeat(64),
+    houseBodySummary: {
+      status: 'UNKNOWN',
+      verifiedLimbs: ['dav', 'api'],
+      unknownLimbs: ['ollama', 'web'],
+      bodyDigest: 'b'.repeat(64),
+    },
+    consentRegistryStatus: 'LOCAL_STORE_EMPTY',
+    sanctuaryRuntime: { enforcement: 'NO_EGRESS_ENFORCED' },
+    resourceVisibility: { status: 'UNKNOWN' },
+    actionGovernance: { status: 'UNKNOWN' },
+    generationalMemory: { status: 'UNKNOWN' },
+    civicBridge: { status: 'UNKNOWN' },
+  });
+  assert.equal(complete.status, 'VERIFIED');
+  assert.equal(complete.halt, null);
+  assert.equal(complete.execution, 'NOT_EXECUTED');
+  assert.equal(complete.ledgerMutation, false);
+  assert.equal(complete.steps.length, 5);
+  assert.equal(complete.steps.find((step: any) => step.step === 'EXECUTE').status, 'NOT_EXECUTED');
+  assert.match(complete.anchorDigest ?? '', /^[0-9a-f]{64}$/);
+  assert.equal(complete.meaning.authority, 'CREATIVE_MEANING');
+
+  const incomplete = attestEteHouseThroughTaproot({
+    version: ETE_HOUSE_VERSION,
+    status: 'VERIFIED',
+    houseBodySummary: { status: 'VERIFIED', verifiedLimbs: ['api'], unknownLimbs: [] },
+    consentRegistryStatus: 'LOCAL_STORE_EMPTY',
+  });
+  assert.equal(incomplete.status, 'UNKNOWN');
+  assert.equal(incomplete.halt, 'VERIFY');
+  assert.equal(incomplete.reason, 'EVIDENCE_REQUIRED');
+  assert.equal(incomplete.execution, 'NOT_EXECUTED');
+  assert.equal(incomplete.anchorDigest, null);
+
+  const absent = attestEteHouseThroughTaproot(null);
+  assert.equal(absent.status, 'UNKNOWN');
+  assert.equal(absent.halt, 'OBSERVE');
+  assert.equal(absent.reason, 'OBSERVATION_REQUIRED');
 });
