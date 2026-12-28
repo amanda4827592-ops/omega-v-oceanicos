@@ -16,6 +16,10 @@ import { ConnectorPanel } from './ConnectorPanel';
 import { WholeEcosystemDashboard } from './WholeEcosystemDashboard';
 import { InvisibleComputer } from './InvisibleComputer';
 import { EntityBodyPanel, type EntityBodyContract, type EntityVisibility } from './EntityBodyPanel';
+import {
+  EntityVisibilitySettings,
+  type EntityVisibilitySaveStatus,
+} from './EntityVisibilitySettings';
 import { WaterFlowPanel } from './WaterFlowPanel';
 import { LifecycleFlow, deriveStageStates, type LifecycleStage } from './LifecycleFlow';
 import { GlobeViewport } from './GlobeViewport';
@@ -92,6 +96,9 @@ export function App() {
   const [moodData, setMoodData] = useState<any>(null);
   const [ecosystemBody, setEcosystemBody] = useState<any>(null);
   const [entityBody, setEntityBody] = useState<EntityBodyContract | null>(null);
+  const [entityVisibilityStatus, setEntityVisibilityStatus] =
+    useState<EntityVisibilitySaveStatus>('idle');
+  const [settingsOpen, setSettingsOpen] = useState(() => window.location.hash === '#settings');
   const [attestationData, setAttestationData] = useState<any>(null);
   const [attestLoading, setAttestLoading] = useState(false);
   const [kernelCapabilities, setKernelCapabilities] = useState<KernelCapabilitySnapshot | null>(null);
@@ -159,6 +166,7 @@ export function App() {
   };
 
   const setEntityVisibility = async (id: string, visibility: EntityVisibility) => {
+    setEntityVisibilityStatus('saving');
     try {
       const data = await apiRequest<EntityBodyContract>(
         `/v1/ecosystem/entities/${encodeURIComponent(id)}/visibility`,
@@ -169,21 +177,32 @@ export function App() {
         }
       );
       setEntityBody(data);
+      setEntityVisibilityStatus('saved');
     } catch (err: any) {
+      setEntityVisibilityStatus('error');
       setLastError(err instanceof Error ? err.message : 'visibility update failed');
     }
   };
 
   const resetEntityVisibility = async () => {
+    setEntityVisibilityStatus('saving');
     try {
       const data = await apiRequest<EntityBodyContract>('/v1/ecosystem/entities/visibility', {
         method: 'DELETE',
       });
       setEntityBody(data);
+      setEntityVisibilityStatus('saved');
     } catch (err: any) {
+      setEntityVisibilityStatus('error');
       setLastError(err instanceof Error ? err.message : 'visibility reset failed');
     }
   };
+
+  useEffect(() => {
+    const onHashChange = () => setSettingsOpen(window.location.hash === '#settings');
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const fetchEntityBody = async () => {
     try {
@@ -770,6 +789,15 @@ export function App() {
           zIndex: 1,
         }}
       >
+        {settingsOpen ? (
+          <EntityVisibilitySettings
+            data={entityBody}
+            status={entityVisibilityStatus}
+            onVisibilityChange={setEntityVisibility}
+            onReset={resetEntityVisibility}
+          />
+        ) : (
+          <>
         {/* Logo */}
         <div
           style={{
@@ -802,6 +830,23 @@ export function App() {
           >
             {globeMax ? 'Exit globe view' : 'Globe view'}
           </button>
+          <a
+            href="#settings"
+            style={{
+              display: 'inline-block',
+              marginLeft: '8px',
+              border: `1px solid ${theme.borderBright}`,
+              color: theme.accent,
+              borderRadius: theme.radiusPill,
+              padding: '6px 14px',
+              fontSize: '11px',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              textDecoration: 'none',
+            }}
+          >
+            Settings
+          </a>
         </div>
 
         <InvisibleComputer />
@@ -864,12 +909,7 @@ export function App() {
             omegaCommand={omegaCommand}
             onFocusCommand={setOmegaIntent}
           />
-          <EntityBodyPanel
-            data={entityBody}
-            scope="full"
-            onVisibilityChange={setEntityVisibility}
-            onReset={resetEntityVisibility}
-          />
+          <EntityBodyPanel data={entityBody} scope="full" />
           <WaterFlowPanel />
         </section>
 
@@ -1065,6 +1105,8 @@ export function App() {
             humanGateRequired={humanGateRequired}
           />
         </section>
+          </>
+        )}
       </main>
 
       {/* Mirror-water lifecycle flow */}
@@ -1075,7 +1117,7 @@ export function App() {
           width: '100%',
           margin: '0 auto',
           padding: '8px 24px 60px',
-          display: backgroundWorkspaceOpen ? 'block' : 'none',
+          display: backgroundWorkspaceOpen && !settingsOpen ? 'block' : 'none',
         }}
       >
         <LifecycleFlow
