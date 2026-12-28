@@ -111,6 +111,24 @@ claims — and the digest is recomputed over exactly that text.
   as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
 - `execution` stays `NOT_EXECUTED` and the ledger is untouched.
 
+## Ecosystem body sync
+
+`attestEcosystemBodyThroughTaproot()` in `packages/mini/src/single-body.ts` runs
+the fullstack body fold through the same five steps, and `GET /v1/ecosystem/body`
+returns the result as its `taproot` block. The attested projection is the fold's
+own report — body status, the fixpoint read (status, halt, reason), the
+4×4×4×4 filled/count and digest, the local round trip, the read-only claims, and
+the fold's own `ledgerMutation` / `execution` — and the digest is recomputed over
+exactly that text.
+
+- `VERIFIED` means the fold's projection recomputes to the digest carried with
+  it. It is not a claim that the stack is healthy, deployed, or safe, and a
+  `DIVERGENT` fold is still reported faithfully: the record attests the read,
+  not the body's condition.
+- A fold without a known body status or a 64-hex compression digest halts at
+  `VERIFY` as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
+- `execution` stays `NOT_EXECUTED` and the ledger is untouched.
+
 ## Proof boundary
 
 `VERIFIED` from this kernel means the payload is internally consistent. It is not
