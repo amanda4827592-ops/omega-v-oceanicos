@@ -4206,6 +4206,26 @@
       "tests_passed": true,
       "evidence_hash": "a8a063c896770f9a63771ebe23194f6fc90fe4b82401479c01da14d79013c812",
       "next_delta": "A human may compile this expert in MetaTrader. This house pass did not attach a broker, place an order, or merge to main."
+    },
+    {
+      "timestamp": "2026-12-28T19:55:32Z",
+      "agent_id": "grok",
+      "branch": "agent/grok/taproot-deltavro-cent-flow",
+      "status": "VERIFIED",
+      "files_touched": [
+        "packages/mini/src/taproot.ts",
+        "packages/mini/src/index.ts",
+        "apps/api/src/taproot-route.ts",
+        "apps/api/src/route-contract.ts",
+        "tests/taproot-cent-flow-kernel.test.mjs",
+        "docs/TAPROOT-KERNEL.md",
+        "avro-house/OCEANIC_OS.md",
+        "ΩVØØS/ASSIGNMENTS/159-beta-taproot-cent-flow-attestation.md",
+        "kai_ledger.json"
+      ],
+      "tests_passed": true,
+      "evidence_hash": "4cf099543164a3603286367acb59e6913b0665bdcab79ec2e7b7e64bb76df93f",
+      "next_delta": "A human may compile the expert in MetaTrader. This pass did not attach a broker or merge to main."
     }
   ]
 }

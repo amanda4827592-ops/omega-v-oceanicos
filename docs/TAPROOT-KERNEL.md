@@ -78,6 +78,13 @@ curl -s -X POST http://localhost:5000/v1/taproot/kernel \
 Aliases: `/api/v1/taproot/kernel` (what the Vite dev server proxies) and
 `/taproot/kernel`.
 
+## Cent flow
+
+`GET /v1/taproot/cent-flow` reads `taproot/DeltaVRO_Cent_Flow.mq5` and attests
+that the file digest matches `taproot/delta-vro-cent-flow.observation.json`.
+`VERIFIED` on that record means the sentence recomputes. `orderExecution` and
+`mt5Compile` stay `NOT_EXECUTED`. The route does not attach a broker.
+
 ## ETE Generational House sync
 
 `attestEteHouseThroughTaproot()` in `packages/mini/src/ete-house.ts` runs one ETE
