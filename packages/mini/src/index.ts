@@ -25,6 +25,7 @@ export class MiniKernel {
 export const MiniKernelCoordinator = MiniKernel;
 export type MiniKernelCoordinator = MiniKernel;
 export {
+  attestCentFlowRecord,
   runTaprootKernel,
   TAPROOT_ANCHORS,
   TAPROOT_BOUNDARY,
@@ -45,6 +46,7 @@ export type {
   TaprootStepRecord,
   TaprootSurface,
   TaprootVerdict,
+  CentFlowAttestation,
 } from './taproot.js';
 export { observeCandidateChange } from './change.js';
 export { resolveChangeAdmission } from './admission.js';
