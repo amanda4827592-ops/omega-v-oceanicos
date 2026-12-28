@@ -142,6 +142,7 @@ export { MAX_TOTAL_COMPRESSION_CONTEXT_TOKENS, MAX_TOTAL_COMPRESSION_LEASE_MS, T
 export {
   attestEcosystemBodyThroughTaproot,
   attestSingleHouseBodyThroughTaproot,
+  attestWaterSyncThroughTaproot,
   compressSingleBody,
   expandSingleBody,
   verifySingleBodyRoundTrip,
@@ -170,6 +171,7 @@ export type {
   SingleBodySpace,
   EcosystemBodyAttestationInput,
   SingleHouseBodyAttestationInput,
+  WaterSyncAttestationInput,
 } from './single-body.js';
 export type { TotalCompressionIssueCode, TotalCompressionPackage, TotalCompressionRequest, TotalCompressionScope, TotalCompressionValidationIssue, TotalCompressionValidationResult } from './total-compress.js';
 export {
