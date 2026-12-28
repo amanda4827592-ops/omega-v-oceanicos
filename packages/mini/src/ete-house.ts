@@ -14,6 +14,7 @@
 import { createHash } from 'node:crypto';
 import type { OmegaWorkerId } from '@oceanicos/types';
 import { listOmegaWorkers, type OmegaWorkerDescriptor } from './worker-registry.js';
+import { runTaprootKernel, type TaprootSurface, type TaprootVerdict } from './taproot.js';
 
 export const ETE_HOUSE_VERSION = 'ete-house.v1' as const;
 export const ETE_SPEC_PATH = 'docs/spec/ETE-GENERATIONAL-HOUSE.md' as const;
@@ -1696,4 +1697,89 @@ export function summarizeEteHouseContract(input: EteHouseFoldInput = {}) {
         ? 'ETE Generational House binds constitutional macro/micro/14D contracts, registered worker ecology, local SQLite consent lifecycle, runtime Sanctuary egress enforcement, read-only authorized Slice 4 resource visibility, Slice 5 human-approved action governance, Slice 6 contributor-attributed correctable generational memory (never treated as verified objective fact), and the consent-gated Macro-Micro Civic Outbox Bridge (transport=NONE) to the current House fold. Unobserved household physical sensing, runtime worker instances, and active leases remain UNKNOWN and physical execution stays NOT_EXECUTED.'
         : 'ETE Generational House Slice 1 binds constitutional macro/micro/14D contracts and registered worker ecology to the current House fold. Household sensing, persistent consent records, runtime worker instances, and active leases remain UNKNOWN until implemented and independently observed.',
   };
+}
+
+const TAPROOT_HOUSE_STATUSES = new Set(['VERIFIED', 'UNKNOWN', 'DIVERGENT']);
+const TAPROOT_DIGEST_PATTERN = /^[0-9a-f]{64}$/;
+
+export interface EteTaprootAttestationInput {
+  readonly version?: string;
+  readonly status?: string;
+  readonly eteDigest?: string | null;
+  readonly houseBodySummary?: {
+    readonly status?: string;
+    readonly verifiedLimbs?: readonly string[];
+    readonly unknownLimbs?: readonly string[];
+    readonly bodyDigest?: string | null;
+  } | null;
+  readonly consentRegistryStatus?: string;
+  readonly sanctuaryRuntime?: { readonly enforcement?: string } | null;
+  readonly resourceVisibility?: { readonly status?: string } | null;
+  readonly actionGovernance?: { readonly status?: string } | null;
+  readonly generationalMemory?: { readonly status?: string } | null;
+  readonly civicBridge?: { readonly status?: string } | null;
+}
+
+function taprootText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+}
+
+function sortedStrings(value: readonly string[] | undefined): string[] {
+  return [...(value ?? [])].filter((entry) => typeof entry === 'string').sort();
+}
+
+/**
+ * Attest one ETE house fold through the ΔVRØ taproot kernel.
+ *
+ * The verdict is about the fold record, never about the household: `VERIFIED`
+ * means the projection below recomputes to the digest carried with it and the
+ * declared expectation was met. It does not claim the house is healthy, that a
+ * limb is deployed, or that anything was executed — the kernel always returns
+ * `execution: NOT_EXECUTED`. A fold without a known house status or a 64-hex
+ * fold digest halts at VERIFY as UNKNOWN instead of being attested.
+ */
+export function attestEteHouseThroughTaproot(
+  summary: EteTaprootAttestationInput | null | undefined,
+): TaprootVerdict {
+  const record = summary && typeof summary === 'object' ? summary : null;
+  const body = record?.houseBodySummary ?? null;
+  const houseStatus = taprootText(body?.status, 'UNRECORDED').toUpperCase();
+  const eteDigest = taprootText(record?.eteDigest, '').toLowerCase();
+  const complete = TAPROOT_HOUSE_STATUSES.has(houseStatus) && TAPROOT_DIGEST_PATTERN.test(eteDigest);
+
+  const projection = complete
+    ? {
+        version: taprootText(record?.version, 'UNRECORDED'),
+        status: houseStatus,
+        verifiedLimbs: sortedStrings(body?.verifiedLimbs),
+        unknownLimbs: sortedStrings(body?.unknownLimbs),
+        bodyDigest: typeof body?.bodyDigest === 'string' ? body.bodyDigest : null,
+        consentRegistryStatus: taprootText(record?.consentRegistryStatus, 'UNKNOWN'),
+        sanctuaryEnforcement: taprootText(record?.sanctuaryRuntime?.enforcement, 'UNKNOWN'),
+        resourceStatus: taprootText(record?.resourceVisibility?.status, 'UNKNOWN'),
+        actionStatus: taprootText(record?.actionGovernance?.status, 'UNKNOWN'),
+        memoryStatus: taprootText(record?.generationalMemory?.status, 'UNKNOWN'),
+        bridgeStatus: taprootText(record?.civicBridge?.status, 'UNKNOWN'),
+        eteDigest,
+      }
+    : null;
+  const observed = projection ? JSON.stringify(projection) : '';
+  const observationDetail = projection
+    ? `fold ${eteDigest.slice(0, 12)}… reports ${projection.status} with consent ${projection.consentRegistryStatus} and Sanctuary ${projection.sanctuaryEnforcement}`
+    : 'the fold carries no known house status or fold digest to recompute';
+
+  const surface: TaprootSurface = {
+    claim: 'The ETE Generational House fold reports its own state without inventing limbs',
+    observation: record
+      ? { source: 'ete-house-fold', detail: observationDetail, epistemic: 'FACT' }
+      : null,
+    expectation: observed || null,
+    observed: observed || null,
+    evidence: observed ? { kind: 'digest', digest: sha256Hex(observed) } : null,
+    authority: { granted: 'READ_ONLY', required: 'READ_ONLY' },
+    action: { declared: 'read the ETE Generational House contract' },
+    symbols: ['omi'],
+  };
+
+  return runTaprootKernel(surface);
 }

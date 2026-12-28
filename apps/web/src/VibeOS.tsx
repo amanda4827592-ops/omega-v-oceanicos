@@ -27,6 +27,9 @@ const LazyWaterFlowPanel = lazy(() =>
 const LazySingleBodyPanel = lazy(() =>
   import('./SingleBodyPanel').then(({ SingleBodyPanel }) => ({ default: SingleBodyPanel }))
 );
+const LazyTaprootKernelPanel = lazy(() =>
+  import('./TaprootKernelPanel').then(({ TaprootKernelPanel }) => ({ default: TaprootKernelPanel }))
+);
 const LazySenderboxPanel = lazy(() =>
   import('./SenderboxPanel').then(({ SenderboxPanel }) => ({ default: SenderboxPanel }))
 );
@@ -1039,6 +1042,7 @@ export function VibeOS({
   const [streamEventDetail, setStreamEventDetail] = useState<string | null>(null);
   const [singleBodyPayload, setSingleBodyPayload] = useState<any>(null);
   const [singleBodyOpen, setSingleBodyOpen] = useState<boolean>(false);
+  const [taprootOpen, setTaprootOpen] = useState<boolean>(false);
   const [equationState, setEquationState] = useState<HealthObservation>({
     status: 'UNKNOWN',
     detail: 'Body equation unprobed.',
@@ -6043,6 +6047,32 @@ export function VibeOS({
               <div id="lucid-single-body-drawer" className="vibe-proof-drawer">
                 <Suspense fallback={<LazyFeatureFallback label="Loading Single Body 4×4×4×4…" />}>
                   <LazySingleBodyPanel body={singleBodyPayload} />
+                </Suspense>
+              </div>
+            )}
+          </section>
+
+          <section className="vibe-proof" aria-label="ΔVRØ taproot kernel drawer">
+            <div className="vibe-proof-trigger-row">
+              <div>
+                <span className="vibe-proof-kicker">ΔVRØ TAPROOT KERNEL · Ω∞v</span>
+                <p>Observe → Verify → Authorize → Execute → Remember · attest, don&apos;t assert</p>
+              </div>
+              <button
+                type="button"
+                className="vibe-proof-toggle"
+                aria-expanded={taprootOpen}
+                aria-controls="lucid-taproot-drawer"
+                onClick={() => setTaprootOpen((open) => !open)}
+              >
+                {taprootOpen ? 'Close Taproot' : 'Open Taproot'}
+                <span aria-hidden="true">{taprootOpen ? ' −' : ' +'}</span>
+              </button>
+            </div>
+            {taprootOpen && (
+              <div id="lucid-taproot-drawer" className="vibe-proof-drawer">
+                <Suspense fallback={<LazyFeatureFallback label="Loading Taproot Kernel…" />}>
+                  <LazyTaprootKernelPanel />
                 </Suspense>
               </div>
             )}

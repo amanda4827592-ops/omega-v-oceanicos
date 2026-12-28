@@ -19,6 +19,7 @@
  * deployment, external availability, or any real-world outcome.
  */
 import { createHash } from 'node:crypto';
+import { runTaprootKernel, type TaprootSurface, type TaprootVerdict } from './taproot.js';
 
 export const SINGLE_BODY_NOTATION = '4×4×4×4';
 export const SINGLE_BODY_RANK = 4;
@@ -559,4 +560,98 @@ export function verifySingleBodyRoundTrip(input: unknown): SingleBodyRoundTrip {
     evidence: 'LOCAL_ROUND_TRIP_ONLY',
     issues: Object.freeze([]),
   };
+}
+
+/**
+ * The whole-house body as the Taproot kernel observes it: one fold of live
+ * limbs, its body digest, its 4×4×4×4 projection, and the two invariants the
+ * read claims (DAV, ledger untouched). Structural only, so this module does not
+ * depend on the API fold.
+ */
+export type SingleHouseBodyAttestationInput =
+  | {
+      status?: string | null;
+      bodyDigest?: string | null;
+      presenceDigest?: string | null;
+      entityCount?: number | null;
+      synchronization?: {
+        verifiedLimbs?: readonly string[] | null;
+        unknownLimbs?: readonly string[] | null;
+        aligned?: boolean | null;
+      } | null;
+      projection360?: {
+        filled?: number | null;
+        capacity?: number | null;
+        roundTrip?: { status?: string | null } | null;
+      } | null;
+      davInvariants?: { verified?: boolean | null; n8?: number | null } | null;
+      ledgerMutation?: boolean | null;
+      execution?: string | null;
+    }
+  | null
+  | undefined;
+
+const TAPROOT_HOUSE_STATUSES = new Set(['VERIFIED', 'UNKNOWN', 'DIVERGENT']);
+const TAPROOT_DIGEST_PATTERN = /^[0-9a-f]{64}$/;
+
+function taprootText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
+}
+
+function sortedStrings(values: readonly string[] | null | undefined): string[] {
+  if (!Array.isArray(values)) return [];
+  return values.filter((value): value is string => typeof value === 'string' && value.length > 0).slice().sort();
+}
+
+/**
+ * Attest the whole-house body (`GET /v1/house/body`) through the five-step
+ * ΔVRØ Taproot loop. The fold must carry a known house status and a 64-hex body
+ * digest before anything can be recomputed; otherwise the record stays UNKNOWN.
+ * A VERIFIED result attests this fold's digest and projection only, and the
+ * kernel still executes nothing and mutates no ledger.
+ */
+export function attestSingleHouseBodyThroughTaproot(body: SingleHouseBodyAttestationInput): TaprootVerdict {
+  const record = body && typeof body === 'object' ? body : null;
+  const houseStatus = taprootText(record?.status, 'UNRECORDED').toUpperCase();
+  const bodyDigest = taprootText(record?.bodyDigest, '').toLowerCase();
+  const complete = TAPROOT_HOUSE_STATUSES.has(houseStatus) && TAPROOT_DIGEST_PATTERN.test(bodyDigest);
+
+  const filled = typeof record?.projection360?.filled === 'number' ? record.projection360.filled : null;
+  const capacity = typeof record?.projection360?.capacity === 'number' ? record.projection360.capacity : null;
+  const projection = complete
+    ? {
+        status: houseStatus,
+        entityCount: typeof record?.entityCount === 'number' ? record.entityCount : null,
+        aligned: record?.synchronization?.aligned === true,
+        verifiedLimbs: sortedStrings(record?.synchronization?.verifiedLimbs),
+        unknownLimbs: sortedStrings(record?.synchronization?.unknownLimbs),
+        bodyDigest,
+        presenceDigest: typeof record?.presenceDigest === 'string' ? record.presenceDigest : null,
+        projection: `${filled ?? 0}/${capacity ?? SINGLE_BODY_CAPACITY}`,
+        roundTrip: taprootText(record?.projection360?.roundTrip?.status, 'UNKNOWN'),
+        davVerified: record?.davInvariants?.verified === true,
+        davN8: typeof record?.davInvariants?.n8 === 'number' ? record.davInvariants.n8 : null,
+        ledgerMutation: record?.ledgerMutation === true,
+        execution: taprootText(record?.execution, 'UNKNOWN'),
+      }
+    : null;
+  const observed = projection ? JSON.stringify(projection) : '';
+  const observationDetail = projection
+    ? `whole-house body ${bodyDigest.slice(0, 12)}… reports ${projection.status} with ${projection.verifiedLimbs.length} verified / ${projection.unknownLimbs.length} unknown limbs`
+    : 'the fold carries no known house status or body digest to recompute';
+
+  const surface: TaprootSurface = {
+    claim: 'The ΔVRØ HOUSE body folds its live limbs into one entity without inventing limbs',
+    observation: record
+      ? { source: 'single-house-body-fold', detail: observationDetail, epistemic: 'FACT' }
+      : null,
+    expectation: observed || null,
+    observed: observed || null,
+    evidence: observed ? { kind: 'digest', digest: createHash('sha256').update(observed, 'utf8').digest('hex') } : null,
+    authority: { granted: 'READ_ONLY', required: 'READ_ONLY' },
+    action: { declared: 'read the ΔVRØ single-house body' },
+    symbols: ['omi'],
+  };
+
+  return runTaprootKernel(surface);
 }

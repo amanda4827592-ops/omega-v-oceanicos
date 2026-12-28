@@ -85,6 +85,14 @@ describe('runtime health / persistence evidence panel', () => {
               filled: 4,
               roundTrip: { status: 'VERIFIED', lossless: true },
             },
+            taproot: {
+              status: 'VERIFIED',
+              halt: null,
+              reason: null,
+              execution: 'NOT_EXECUTED',
+              ledgerMutation: false,
+              anchorDigest: 'a'.repeat(64),
+            },
           });
         }
         return response({ error: 'service unavailable' }, 503);
@@ -113,6 +121,9 @@ describe('runtime health / persistence evidence panel', () => {
     expect(houseCard).toHaveTextContent(/entityCount: 1 · aligned: true · ledgerMutation: false/i);
     expect(houseCard).toHaveTextContent(/4×4×4×4 projection: 4\/256 · reverse: VERIFIED/i);
     expect(houseCard).toHaveTextContent(/limbs \(4\): web=VERIFIED · api=VERIFIED · dav=VERIFIED · ledger=VERIFIED/i);
+    expect(houseCard).toHaveTextContent(
+      /ΔVRØ taproot: VERIFIED · execution: NOT_EXECUTED · ledgerMutation: false/i
+    );
   });
 
   it('keeps absent readiness and persistence evidence UNKNOWN', async () => {

@@ -64,6 +64,14 @@ interface HouseBodyResponse {
     filled?: number;
     roundTrip?: { status?: string; lossless?: boolean };
   };
+  taproot?: {
+    status?: string;
+    halt?: string | null;
+    reason?: string | null;
+    execution?: string;
+    ledgerMutation?: boolean;
+    anchorDigest?: string | null;
+  };
 }
 
 interface HealthResponse {
@@ -763,6 +771,15 @@ export function SystemHealthPanel() {
                     {houseBody.limbs.map((limb) => `${limb.id}=${limb.status}`).join(' · ')}
                   </span>
                 )}
+                <span>
+                  ΔVRØ taproot:{' '}
+                  <span style={{ color: statusColor(houseBody.taproot?.status ?? 'UNKNOWN'), fontWeight: 700 }}>
+                    {houseBody.taproot?.status ?? 'UNKNOWN'}
+                  </span>
+                  {houseBody.taproot?.halt ? ` · halt ${houseBody.taproot.halt}` : ''} · execution:{' '}
+                  {houseBody.taproot?.execution ?? 'NOT_EXECUTED'} · ledgerMutation:{' '}
+                  {typeof houseBody.taproot?.ledgerMutation === 'boolean' ? String(houseBody.taproot.ledgerMutation) : 'UNKNOWN'}
+                </span>
               </div>
             ) : (
               <div style={{ fontSize: '11px', color: theme.unknown }}>

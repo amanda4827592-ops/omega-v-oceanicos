@@ -24,6 +24,28 @@ export class MiniKernel {
 
 export const MiniKernelCoordinator = MiniKernel;
 export type MiniKernelCoordinator = MiniKernel;
+export {
+  runTaprootKernel,
+  TAPROOT_ANCHORS,
+  TAPROOT_BOUNDARY,
+  TAPROOT_ENTITY,
+  TAPROOT_LAYERS,
+  TAPROOT_NOTATION,
+  TAPROOT_STEPS,
+} from './taproot.js';
+export type {
+  TaprootAnchorId,
+  TaprootAuthority,
+  TaprootEpistemic,
+  TaprootEvidence,
+  TaprootLayerId,
+  TaprootObservation,
+  TaprootStatus,
+  TaprootStepId,
+  TaprootStepRecord,
+  TaprootSurface,
+  TaprootVerdict,
+} from './taproot.js';
 export { observeCandidateChange } from './change.js';
 export { resolveChangeAdmission } from './admission.js';
 export type { OmegaAdmissionEvidence } from './admission.js';
@@ -118,6 +140,7 @@ export { captureMiniKernelCycle } from './kai-cycle.js';
 export { buildOmegaWaterFlow } from './water-flow.js';
 export { MAX_TOTAL_COMPRESSION_CONTEXT_TOKENS, MAX_TOTAL_COMPRESSION_LEASE_MS, TOTAL_COMPRESSION_PACKAGE_IDS, validateTotalCompressionRequest } from './total-compress.js';
 export {
+  attestSingleHouseBodyThroughTaproot,
   compressSingleBody,
   expandSingleBody,
   verifySingleBodyRoundTrip,
@@ -144,6 +167,7 @@ export type {
   SingleBodyOrgan,
   SingleBodyRoundTrip,
   SingleBodySpace,
+  SingleHouseBodyAttestationInput,
 } from './single-body.js';
 export type { TotalCompressionIssueCode, TotalCompressionPackage, TotalCompressionRequest, TotalCompressionScope, TotalCompressionValidationIssue, TotalCompressionValidationResult } from './total-compress.js';
 export {
@@ -323,6 +347,7 @@ export {
   evaluateEteGenerationalMemory,
   evaluateEteCivicBridge,
   summarizeEteHouseContract,
+  attestEteHouseThroughTaproot,
 } from './ete-house.js';
 export type {
   EteMacroDimensionId,
@@ -371,6 +396,7 @@ export type {
   EteEvaluationReason,
   EteTransitionEvaluation,
   EteHouseFoldInput,
+  EteTaprootAttestationInput,
 } from './ete-house.js';
 
 export function executeOceanicosMaxExpansion(): CryptographicBlock {

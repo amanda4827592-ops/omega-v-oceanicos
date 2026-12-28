@@ -1,0 +1,119 @@
+# ΔVRØ Taproot Kernel — OCEANICOS Ω∞v
+
+**Doctrine:** reality is final authority; attest, don't assert.
+**Loop:** `OBSERVE → VERIFY → AUTHORIZE → EXECUTE → REMEMBER`.
+**Status:** a deterministic local kernel. It records; it does not act.
+
+The taproot is the root that feeds everything above it. Nothing grows on this
+kernel that is not fed by evidence, and no verdict it returns is final — it is a
+verdict about one record, carrying its own boundary.
+
+## Where it lives
+
+| Piece | Path |
+| --- | --- |
+| Kernel law + `runTaprootKernel` | `packages/mini/src/taproot.ts` |
+| HTTP surface | `apps/api/src/taproot-route.ts` |
+| Panel | `apps/web/src/TaprootKernelPanel.tsx` (drawer in `VibeOS`) |
+| Tests | `tests/integration/taproot-kernel.integration.test.ts` |
+
+## The four anchors, as mechanical checks
+
+| Anchor | Gloss | What the kernel actually does |
+| --- | --- | --- |
+| **Ọríṣẹ́ Tó** | God is enough | Returns a record verdict and its boundary. Never `TRUE`, never "proven". |
+| **Omi** | clean-water clarity | An observation with no source or no detail cannot pass; evidence with no digest cannot pass. |
+| **Ìwà** | daily discipline over momentary choice | Authority is declared per run. Absent authority is `NOT_EXECUTED`, not assumed. |
+| **Garri-in-Rice** | discernment | Symbols sit beside evidence as creative meaning. A symbol offered as observation or evidence is `DIVERGENT`. |
+
+Dreams and symbols are carried in `meaning` with `authority: "CREATIVE_MEANING"`.
+They never enter `steps` and never raise a verdict.
+
+## The five layers (soul → hands)
+
+| Step | Layer | Role |
+| --- | --- | --- |
+| `OBSERVE` | `mind` — Immune System | KAI observes; a claim alone is not an observation. |
+| `VERIFY` | `spine` — Fastify `:5000` | Recomputes SHA-256 and compares `Expected ≡ Observed`. |
+| `AUTHORIZE` | `soul` — Human Root | Compares granted authority to the required level. |
+| `EXECUTE` | `voice` — Muscle & Voice | Records the declared action. The kernel performs none. |
+| `REMEMBER` | `hands` — React Surface | Returns the anchor digest for this record only. |
+
+The layer map is a declared projection (`taproot.layers.v1`), not inferred truth.
+The loop order is fixed; the layer a step is bound to does not reorder it.
+
+## Verdicts
+
+- `VERIFIED` — the digest recomputes, the expectation was met, authority was
+  sufficient. A statement about this payload only.
+- `DIVERGENT` — evidence contradicts the record (digest mismatch, expectation
+  mismatch, or a symbol offered as evidence). Nothing is remembered.
+- `UNKNOWN` — the record cannot be checked (no claim, no observation, no digest).
+- `NOT_EXECUTED` — authority is missing or below the required level, or the loop
+  halted before that step. Nothing is executed.
+
+`execution` on every response is `NOT_EXECUTED` and `ledgerMutation` is `false`:
+compression is not permission, and remembering is not doing.
+
+## HTTP
+
+```bash
+# the law + a live self-check over five fixtures
+curl -s http://localhost:5000/v1/taproot/kernel
+
+# run one surface through the loop
+curl -s -X POST http://localhost:5000/v1/taproot/kernel \
+  -H 'content-type: application/json' \
+  -d '{
+    "claim": "The gate recomputed the digest",
+    "observation": { "source": "curl", "detail": "typed by hand", "epistemic": "FACT" },
+    "observed": "the gate recomputed the digest",
+    "evidence": { "kind": "digest", "digest": "<sha256 of observed>" },
+    "authority": { "granted": "READ_ONLY", "required": "READ_ONLY" },
+    "action": { "declared": "attest this record" },
+    "symbols": ["omi"]
+  }'
+```
+
+Aliases: `/api/v1/taproot/kernel` (what the Vite dev server proxies) and
+`/taproot/kernel`.
+
+## ETE Generational House sync
+
+`attestEteHouseThroughTaproot()` in `packages/mini/src/ete-house.ts` runs one ETE
+fold through the same five steps, and `GET /v1/house/ete` returns the result as
+its `taproot` block. The attested projection is the fold's own report — version,
+house status, verified/unknown limbs, consent registry status, Sanctuary
+enforcement, and the Slice 4-7 summary statuses — and the digest is recomputed
+over exactly that text.
+
+- `VERIFIED` means the fold's projection recomputes to the digest carried with
+  it. It is not a claim that the house is healthy, deployed, or safe.
+- A fold without a known house status or a 64-hex `eteDigest` halts at `VERIFY`
+  as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
+- `execution` stays `NOT_EXECUTED` and the ledger is untouched.
+
+## Whole-house body sync
+
+`attestSingleHouseBodyThroughTaproot()` in `packages/mini/src/single-body.ts` runs
+the single-house fold through the same five steps, and `GET /v1/house/body`
+returns the result as its `taproot` block. The attested projection is the fold's
+own report — house status, entity count, aligned flag, verified/unknown limbs,
+`bodyDigest`, presence digest, the 4×4×4×4 filled/capacity and reverse round
+trip, the DAV invariant, and the fold's own `ledgerMutation` / `execution`
+claims — and the digest is recomputed over exactly that text.
+
+- `VERIFIED` means the fold's projection recomputes to the digest carried with
+  it. It is not a claim that the house is healthy, deployed, or safe, and a
+  `DIVERGENT` fold is still reported faithfully: the record attests the read,
+  not the house's condition.
+- A fold without a known house status or a 64-hex `bodyDigest` halts at `VERIFY`
+  as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
+- `execution` stays `NOT_EXECUTED` and the ledger is untouched.
+
+## Proof boundary
+
+`VERIFIED` from this kernel means the payload is internally consistent. It is not
+a signature, a deployment, a physical outcome, a human impact, or a claim that
+the kernel is true. The GET's `status` is the self-check's verdict, computed at
+request time over in-process fixtures — not a statement about the running system.

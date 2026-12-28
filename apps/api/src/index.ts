@@ -55,6 +55,7 @@ import { registerPresenceBridgeRoutes, type PresenceRouteOptions } from './prese
 import { EteConsentStore, type EteActionExecutor } from './ete-consent-store.js';
 import { registerEteHouseRoutes } from './ete-house-route.js';
 import { expandCompressedSingleBodyPayload, foldEteHouseBody } from './single-house-body.js';
+import { registerTaprootRoutes } from './taproot-route.js';
 import { registerNotionUnificationRoutes } from './notion-route.js';
 import { registerBelvilleRoutes } from './belville-route.js';
 import { API_ROUTE_INVENTORY } from './route-contract.js';
@@ -377,6 +378,7 @@ export function createApp(
     onEvent: broadcastHouseEvent,
     checkSanctuaryEgress: (req) => eteConsentStore.checkOutboundEgress(req),
   });
+  registerTaprootRoutes(fastify);
   registerNotionUnificationRoutes(fastify, connectorObservationStore);
   fastify.register(async (scope) => {
     await scope.register(rateLimit, { global: false });

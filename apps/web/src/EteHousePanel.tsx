@@ -23,6 +23,7 @@ type LiveEteState = {
   bridgeQueued: number | null;
   bridgeObserved: number | null;
   physicalControl: string;
+  taprootStatus: string;
 };
 
 const UNKNOWN_LIVE_STATE: LiveEteState = {
@@ -44,6 +45,7 @@ const UNKNOWN_LIVE_STATE: LiveEteState = {
   bridgeQueued: null,
   bridgeObserved: null,
   physicalControl: 'NOT_EXECUTED',
+  taprootStatus: 'UNKNOWN',
 };
 
 const NODE_TO_TAB: Record<EteHouseNode, EteWorkbenchTab> = {
@@ -161,6 +163,7 @@ export function EteHousePanel({ onClose }: Props) {
         bridgeObserved:
           typeof payload.civicBridge?.observed === 'number' ? payload.civicBridge.observed : null,
         physicalControl: typeof payload.physicalControl === 'string' ? payload.physicalControl : 'NOT_EXECUTED',
+        taprootStatus: typeof payload.taproot?.status === 'string' ? payload.taproot.status : 'UNKNOWN',
       });
       setProbeFeedback({
         role: 'status',
@@ -234,7 +237,8 @@ export function EteHousePanel({ onClose }: Props) {
             {liveState.actionRecovered ?? '—'}) · Memories={liveState.memoryStatus} (active{' '}
             {liveState.memoryActive ?? '—'} · corrected {liveState.memoryCorrected ?? '—'}) · Bridge=
             {liveState.bridgeStatus} (queued {liveState.bridgeQueued ?? '—'} · observed{' '}
-            {liveState.bridgeObserved ?? '—'}) · physicalControl={liveState.physicalControl}
+            {liveState.bridgeObserved ?? '—'}) · physicalControl={liveState.physicalControl} · Taproot=
+            {liveState.taprootStatus}
           </p>
           {probeFeedback && (
             <p role={probeFeedback.role} aria-live={probeFeedback.role === 'alert' ? 'assertive' : 'polite'}>

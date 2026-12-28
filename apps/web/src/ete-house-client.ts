@@ -174,6 +174,13 @@ export type EteHouseOverviewPayload = {
     externalSendsExecuted?: number;
   } | null;
   physicalControl?: string;
+  taproot?: {
+    status?: string;
+    execution?: string;
+    halt?: string | null;
+    anchorDigest?: string | null;
+    boundary?: string;
+  } | null;
 };
 
 export type EteApiResult<T> =
