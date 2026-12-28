@@ -6,7 +6,7 @@ import { probeLocalEndpoint, readLiveLedgerSummary } from './continuum-activatio
 import { inspectWorkspaceDependencyGraph } from './dependency-route.js';
 import { readWorkspaceEvalManifestCounts } from './evals-status-route.js';
 import { extractOllamaModelNames, matchesOllamaModel, resolveConfiguredLlm } from './llm-health.js';
-import { OKUN_OS_CONTRACT } from '@oceanicos/mini';
+import { attestSingleHouseBodyThroughTaproot, OKUN_OS_CONTRACT } from '@oceanicos/mini';
 import { API_ROUTE_INVENTORY } from './route-contract.js';
 import type { KaiMemoryStore } from './kai-memory.js';
 import {
@@ -796,8 +796,12 @@ export function registerPresenceBridgeRoutes(
 
   const houseBodyHandler = async () => {
     const snapshot = await collectHousePresenceSnapshot(probeFn);
+    const body = foldSingleHouseBody(snapshot);
     return {
-      ...foldSingleHouseBody(snapshot),
+      ...body,
+      // The same five-step ΔVRØ record verdict the Taproot panel serves, attested
+      // over this whole-house fold. It stays NOT_EXECUTED and mutates nothing.
+      taproot: attestSingleHouseBodyThroughTaproot(body),
       observedAt: new Date().toISOString(),
     };
   };

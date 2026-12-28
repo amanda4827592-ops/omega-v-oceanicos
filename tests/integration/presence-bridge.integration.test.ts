@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { createApp } from '../../apps/api/dist/index.js';
 import { validateHandoffTargetUrl } from '../../apps/api/dist/presence-bridge-route.js';
+import { attestSingleHouseBodyThroughTaproot } from '../../packages/mini/dist/single-body.js';
 
 test('validateHandoffTargetUrl permits safe HTTPS and allowlisted local ports while rejecting SSRF/schemes', () => {
   assert.equal(validateHandoffTargetUrl('https://example.com/path').valid, true);
@@ -183,6 +184,14 @@ test('Presence AI routes expose 5-port state, voice fallback synthesis, bounded 
     assert.equal(houseBody.davInvariants.n8, 57344);
     assert.match(houseBody.bodyDigest, /^[0-9a-f]{64}$/);
     assert.ok(houseBody.synchronization.unknownLimbs.includes('belville'));
+    // ΔVRØ taproot sync: the whole-house fold carries the same five-step record verdict as the panel.
+    assert.equal(houseBody.taproot.status, 'VERIFIED');
+    assert.equal(houseBody.taproot.halt, null);
+    assert.equal(houseBody.taproot.execution, 'NOT_EXECUTED');
+    assert.equal(houseBody.taproot.ledgerMutation, false);
+    assert.equal(houseBody.taproot.steps.length, 5);
+    assert.equal(houseBody.taproot.steps.find((step: any) => step.step === 'EXECUTE').status, 'NOT_EXECUTED');
+    assert.match(houseBody.taproot.anchorDigest, /^[0-9a-f]{64}$/);
     assert.equal(houseBody.projection360.notation, '4×4×4×4');
     assert.equal(houseBody.projection360.capacity, 256);
     assert.equal(houseBody.projection360.records, 8);
@@ -247,6 +256,7 @@ test('Presence AI routes expose 5-port state, voice fallback synthesis, bounded 
     const houseAlias = await app.inject({ method: 'GET', url: '/api/v1/house/body' });
     assert.equal(houseAlias.statusCode, 200);
     assert.equal(houseAlias.json().entityCount, 1);
+    assert.equal(houseAlias.json().taproot.status, 'VERIFIED');
 
     const syncRes = await app.inject({
       method: 'POST',
@@ -621,4 +631,35 @@ test('continuum run does not treat external model text as a verified house obser
     if (previousProvider === undefined) delete process.env.OMEGA_LLM_PROVIDER;
     else process.env.OMEGA_LLM_PROVIDER = previousProvider;
   }
+});
+
+test('attestSingleHouseBodyThroughTaproot stays fail-closed on an incomplete fold', () => {
+  const missing = attestSingleHouseBodyThroughTaproot(null);
+  assert.equal(missing.status, 'UNKNOWN');
+  assert.equal(missing.reason, 'OBSERVATION_REQUIRED');
+  assert.equal(missing.halt, 'OBSERVE');
+  assert.equal(missing.execution, 'NOT_EXECUTED');
+  assert.equal(missing.ledgerMutation, false);
+
+  const noDigest = attestSingleHouseBodyThroughTaproot({ status: 'UNKNOWN', bodyDigest: 'not-a-digest' });
+  assert.equal(noDigest.status, 'UNKNOWN');
+  assert.equal(noDigest.reason, 'EVIDENCE_REQUIRED');
+  assert.equal(noDigest.halt, 'VERIFY');
+  assert.equal(noDigest.steps.find((step) => step.step === 'REMEMBER')?.status, 'NOT_EXECUTED');
+
+  // A DIVERGENT fold is still faithfully reported: the record attests the read, not the house's health.
+  const divergent = attestSingleHouseBodyThroughTaproot({
+    status: 'DIVERGENT',
+    bodyDigest: 'a'.repeat(64),
+    entityCount: 1,
+    synchronization: { verifiedLimbs: ['web'], unknownLimbs: ['belville'], aligned: false },
+    projection360: { filled: 8, capacity: 256, roundTrip: { status: 'VERIFIED' } },
+    davInvariants: { verified: false, n8: null },
+    ledgerMutation: false,
+    execution: 'NOT_EXECUTED',
+  });
+  assert.equal(divergent.status, 'VERIFIED');
+  assert.equal(divergent.execution, 'NOT_EXECUTED');
+  assert.equal(divergent.ledgerMutation, false);
+  assert.match(divergent.anchorDigest ?? '', /^[0-9a-f]{64}$/);
 });

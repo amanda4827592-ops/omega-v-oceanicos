@@ -93,6 +93,24 @@ over exactly that text.
   as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
 - `execution` stays `NOT_EXECUTED` and the ledger is untouched.
 
+## Whole-house body sync
+
+`attestSingleHouseBodyThroughTaproot()` in `packages/mini/src/single-body.ts` runs
+the single-house fold through the same five steps, and `GET /v1/house/body`
+returns the result as its `taproot` block. The attested projection is the fold's
+own report — house status, entity count, aligned flag, verified/unknown limbs,
+`bodyDigest`, presence digest, the 4×4×4×4 filled/capacity and reverse round
+trip, the DAV invariant, and the fold's own `ledgerMutation` / `execution`
+claims — and the digest is recomputed over exactly that text.
+
+- `VERIFIED` means the fold's projection recomputes to the digest carried with
+  it. It is not a claim that the house is healthy, deployed, or safe, and a
+  `DIVERGENT` fold is still reported faithfully: the record attests the read,
+  not the house's condition.
+- A fold without a known house status or a 64-hex `bodyDigest` halts at `VERIFY`
+  as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
+- `execution` stays `NOT_EXECUTED` and the ledger is untouched.
+
 ## Proof boundary
 
 `VERIFIED` from this kernel means the payload is internally consistent. It is not
