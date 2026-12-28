@@ -24,6 +24,28 @@ export class MiniKernel {
 
 export const MiniKernelCoordinator = MiniKernel;
 export type MiniKernelCoordinator = MiniKernel;
+export {
+  runTaprootKernel,
+  TAPROOT_ANCHORS,
+  TAPROOT_BOUNDARY,
+  TAPROOT_ENTITY,
+  TAPROOT_LAYERS,
+  TAPROOT_NOTATION,
+  TAPROOT_STEPS,
+} from './taproot.js';
+export type {
+  TaprootAnchorId,
+  TaprootAuthority,
+  TaprootEpistemic,
+  TaprootEvidence,
+  TaprootLayerId,
+  TaprootObservation,
+  TaprootStatus,
+  TaprootStepId,
+  TaprootStepRecord,
+  TaprootSurface,
+  TaprootVerdict,
+} from './taproot.js';
 export { observeCandidateChange } from './change.js';
 export { resolveChangeAdmission } from './admission.js';
 export type { OmegaAdmissionEvidence } from './admission.js';
