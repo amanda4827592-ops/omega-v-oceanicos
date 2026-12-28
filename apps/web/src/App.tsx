@@ -15,6 +15,7 @@ import { ValueNavigatorPanel } from './ValueNavigatorPanel';
 import { ConnectorPanel } from './ConnectorPanel';
 import { WholeEcosystemDashboard } from './WholeEcosystemDashboard';
 import { InvisibleComputer } from './InvisibleComputer';
+import { EntityBodyPanel, type EntityBodyContract } from './EntityBodyPanel';
 import { WaterFlowPanel } from './WaterFlowPanel';
 import { LifecycleFlow, deriveStageStates, type LifecycleStage } from './LifecycleFlow';
 import { GlobeViewport } from './GlobeViewport';
@@ -90,6 +91,7 @@ export function App() {
 
   const [moodData, setMoodData] = useState<any>(null);
   const [ecosystemBody, setEcosystemBody] = useState<any>(null);
+  const [entityBody, setEntityBody] = useState<EntityBodyContract | null>(null);
   const [attestationData, setAttestationData] = useState<any>(null);
   const [attestLoading, setAttestLoading] = useState(false);
   const [kernelCapabilities, setKernelCapabilities] = useState<KernelCapabilitySnapshot | null>(null);
@@ -156,11 +158,21 @@ export function App() {
     }
   };
 
+  const fetchEntityBody = async () => {
+    try {
+      const data = await apiRequest<EntityBodyContract>('/v1/ecosystem/entities');
+      if (data.success) setEntityBody(data);
+    } catch {
+      /* ambient — a missing visibility config renders nothing rather than inventing it */
+    }
+  };
+
   useEffect(() => {
     fetchMinerStatus();
     fetchKernelCapabilities();
     fetchMood();
     fetchEcosystemBody();
+    fetchEntityBody();
 
     let es: EventSource | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -805,6 +817,7 @@ export function App() {
               {backgroundWorkspaceOpen ? 'Close background workspace' : 'Open background full-stack'}
             </button>
           </div>
+          <EntityBodyPanel data={entityBody} scope="front" />
         </section>
 
         <section
@@ -824,6 +837,7 @@ export function App() {
             omegaCommand={omegaCommand}
             onFocusCommand={setOmegaIntent}
           />
+          <EntityBodyPanel data={entityBody} scope="full" />
           <WaterFlowPanel />
         </section>
 

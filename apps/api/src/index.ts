@@ -27,6 +27,11 @@ import { KaiMemoryStore } from './kai-memory.js';
 import { registerExecuteRoute } from './execute-route.js';
 import { scanIntent } from './invisible-computer.js';
 import {
+  ENTITY_BODY,
+  ENTITY_VISIBILITY_CONTRACT,
+  summarizeEntityVisibility,
+} from './entity-visibility.js';
+import {
   ENCRYPTION_ALGORITHM,
   appendEvent,
   encryptionEnabled,
@@ -416,6 +421,13 @@ export function createApp(
         : { status: 'INVALID', issues: compression.issues },
     };
   });
+  fastify.get('/v1/ecosystem/entities', async () => ({
+    success: true,
+    contract: ENTITY_VISIBILITY_CONTRACT,
+    evaluatedAt: new Date().toISOString(),
+    summary: summarizeEntityVisibility(),
+    entities: ENTITY_BODY,
+  }));
   fastify.post('/v1/ecosystem/body/expand', { preHandler: requireReadAccess }, async (request: any, reply) => {
     const body = request.body && typeof request.body === 'object' && !Array.isArray(request.body) ? request.body as Record<string, unknown> : {};
     const expanded = expandSingleBody(body.compression ?? body);
