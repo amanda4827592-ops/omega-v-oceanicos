@@ -111,6 +111,25 @@ claims — and the digest is recomputed over exactly that text.
   as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
 - `execution` stays `NOT_EXECUTED` and the ledger is untouched.
 
+## Whole-house water sync
+
+`attestWaterSyncThroughTaproot()` in `packages/mini/src/single-body.ts` runs the
+whole-house Brain·Mind·Soul·Water sync fold through the same five steps, and
+`GET /v1/house/water-sync` returns the result as its `taproot` block. The
+attested projection is the fold's own report — sync status, `aligned`, the three
+organ verdicts, the bounded water current (stage count, incompressibility, flow
+length and how many stages carry verified provenance), `bodyDigest`,
+`waterSyncDigest`, the verified/unknown limbs, the 4×4×4×4 projection and round
+trip, and the fold's own `ledgerMutation` / `execution` — and the digest is
+recomputed over exactly that text.
+
+- `VERIFIED` means the fold's projection recomputes to the digest carried with
+  it. It is not a claim that an organ is online, and an `UNKNOWN` fold is still
+  attested faithfully: the record attests the read, not the house's condition.
+- A fold without a known sync status or a 64-hex `waterSyncDigest` halts at
+  `VERIFY` as `UNKNOWN` (`EVIDENCE_REQUIRED`); a missing fold halts at `OBSERVE`.
+- `execution` stays `NOT_EXECUTED` and the ledger is untouched.
+
 ## Ecosystem body sync
 
 `attestEcosystemBodyThroughTaproot()` in `packages/mini/src/single-body.ts` runs
