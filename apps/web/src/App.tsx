@@ -15,7 +15,7 @@ import { ValueNavigatorPanel } from './ValueNavigatorPanel';
 import { ConnectorPanel } from './ConnectorPanel';
 import { WholeEcosystemDashboard } from './WholeEcosystemDashboard';
 import { InvisibleComputer } from './InvisibleComputer';
-import { EntityBodyPanel, type EntityBodyContract } from './EntityBodyPanel';
+import { EntityBodyPanel, type EntityBodyContract, type EntityVisibility } from './EntityBodyPanel';
 import { WaterFlowPanel } from './WaterFlowPanel';
 import { LifecycleFlow, deriveStageStates, type LifecycleStage } from './LifecycleFlow';
 import { GlobeViewport } from './GlobeViewport';
@@ -155,6 +155,33 @@ export function App() {
       if (data.success) setEcosystemBody(data);
     } catch {
       /* ambient — the API may be mounted separately from the web surface */
+    }
+  };
+
+  const setEntityVisibility = async (id: string, visibility: EntityVisibility) => {
+    try {
+      const data = await apiRequest<EntityBodyContract>(
+        `/v1/ecosystem/entities/${encodeURIComponent(id)}/visibility`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ visibility }),
+        }
+      );
+      setEntityBody(data);
+    } catch (err: any) {
+      setLastError(err instanceof Error ? err.message : 'visibility update failed');
+    }
+  };
+
+  const resetEntityVisibility = async () => {
+    try {
+      const data = await apiRequest<EntityBodyContract>('/v1/ecosystem/entities/visibility', {
+        method: 'DELETE',
+      });
+      setEntityBody(data);
+    } catch (err: any) {
+      setLastError(err instanceof Error ? err.message : 'visibility reset failed');
     }
   };
 
@@ -837,7 +864,12 @@ export function App() {
             omegaCommand={omegaCommand}
             onFocusCommand={setOmegaIntent}
           />
-          <EntityBodyPanel data={entityBody} scope="full" />
+          <EntityBodyPanel
+            data={entityBody}
+            scope="full"
+            onVisibilityChange={setEntityVisibility}
+            onReset={resetEntityVisibility}
+          />
           <WaterFlowPanel />
         </section>
 

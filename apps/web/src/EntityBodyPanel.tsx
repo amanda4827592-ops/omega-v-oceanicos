@@ -4,10 +4,12 @@ import { theme } from './oceanicosTheme';
 /*
  * Entity body visibility surface.
  *
- * The config is read-only and comes from GET /v1/ecosystem/entities.
- * `front` renders only the entries declared FRONT. `full` renders the whole
- * body so the operator can see what is withheld and why. A missing read
- * renders nothing: an unavailable config must not invent visibility.
+ * The declared config comes from GET /v1/ecosystem/entities and is read-only.
+ * `front` renders only the entries currently marked FRONT. `full` renders the
+ * whole body and lets the operator move an entry between seen, background and
+ * hidden. Overrides are a view preference owned by App; the declaration stays
+ * the default. A missing read renders nothing: an unavailable config must not
+ * invent visibility.
  */
 
 export type EntityIntegration = 'INTEGRATED' | 'LOCAL' | 'OPTIONAL' | 'NOT_INTEGRATED';
@@ -21,6 +23,7 @@ export interface EntityBodyEntry {
   integration: EntityIntegration;
   integrationDetail: string;
   visibility: EntityVisibility;
+  declaredVisibility?: EntityVisibility;
   visibilityReason: string;
 }
 
@@ -34,6 +37,14 @@ export interface EntityBodyContract {
     withheld: number;
     needsIntegration: number;
   };
+  declared?: {
+    total: number;
+    frontVisible: number;
+    backgroundOnly: number;
+    withheld: number;
+    needsIntegration: number;
+  };
+  overrides?: number;
   entities?: EntityBodyEntry[];
 }
 
@@ -57,14 +68,24 @@ const GROUP_LABEL: Record<EntityVisibility, string> = {
   HIDDEN: 'Deliberately not shown',
 };
 
+const VISIBILITY_LABEL: Record<EntityVisibility, string> = {
+  FRONT: 'Seen',
+  BACKGROUND: 'Background',
+  HIDDEN: 'Hidden',
+};
+
 const GROUP_ORDER: EntityVisibility[] = ['FRONT', 'BACKGROUND', 'HIDDEN'];
 
 export function EntityBodyPanel({
   data,
   scope,
+  onVisibilityChange,
+  onReset,
 }: {
   data: EntityBodyContract | null;
   scope: 'front' | 'full';
+  onVisibilityChange?: (id: string, visibility: EntityVisibility) => void;
+  onReset?: () => void;
 }) {
   const entities = Array.isArray(data?.entities) ? data.entities : [];
   if (entities.length === 0) return null;
@@ -120,7 +141,13 @@ export function EntityBodyPanel({
     );
   }
 
-  const summary = data?.summary;
+  const counts = {
+    FRONT: entities.filter((entry) => entry.visibility === 'FRONT').length,
+    BACKGROUND: entities.filter((entry) => entry.visibility === 'BACKGROUND').length,
+    HIDDEN: entities.filter((entry) => entry.visibility === 'HIDDEN').length,
+  };
+  const hasOverrides = (data?.overrides ?? 0) > 0;
+
   return (
     <section
       aria-label="Entity body integration and visibility"
@@ -151,12 +178,31 @@ export function EntityBodyPanel({
         >
           ENTITY BODY · INTEGRATION &amp; VISIBILITY
         </div>
-        {summary && (
-          <div style={{ color: theme.textMuted, fontSize: '10px' }}>
-            {summary.frontVisible} seen · {summary.backgroundOnly} background · {summary.withheld}{' '}
-            withheld · {summary.needsIntegration} need integration
-          </div>
-        )}
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'baseline', flexWrap: 'wrap' }}>
+          <span style={{ color: theme.textMuted, fontSize: '10px' }}>
+            {counts.FRONT} seen · {counts.BACKGROUND} background · {counts.HIDDEN} withheld
+            {data?.summary ? ` · ${data.summary.needsIntegration} need integration` : ''}
+          </span>
+          {hasOverrides && onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              style={{
+                background: 'transparent',
+                border: `1px solid ${theme.borderBright}`,
+                borderRadius: theme.radiusPill,
+                color: theme.accent,
+                padding: '3px 10px',
+                fontSize: '9px',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+              }}
+            >
+              Reset to declared
+            </button>
+          )}
+        </div>
       </div>
 
       {GROUP_ORDER.map((group) => {
@@ -176,39 +222,90 @@ export function EntityBodyPanel({
               {GROUP_LABEL[group]}
             </div>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {groupEntries.map((entry) => (
-                <li
-                  key={entry.id}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'minmax(120px, 1fr) auto',
-                    gap: '4px 12px',
-                    padding: '7px 0',
-                    borderTop: `1px solid ${theme.border}`,
-                  }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <span style={{ color: theme.text, fontSize: '12px' }}>{entry.name}</span>{' '}
-                    <span style={{ color: theme.textDim, fontSize: '10px' }}>
-                      {entry.family === 'environment' ? 'environment' : 'runtime layer'}
-                    </span>
-                    <div style={{ color: theme.textMuted, fontSize: '10px', marginTop: '2px' }}>
-                      {entry.visibilityReason}
-                    </div>
-                  </div>
-                  <div
+              {groupEntries.map((entry) => {
+                const current = entry.visibility;
+                return (
+                  <li
+                    key={entry.id}
                     style={{
-                      color: INTEGRATION_TONE[entry.integration],
-                      fontSize: '10px',
-                      whiteSpace: 'nowrap',
-                      textAlign: 'right',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '4px 12px',
+                      alignItems: 'flex-start',
+                      padding: '7px 0',
+                      borderTop: `1px solid ${theme.border}`,
                     }}
                   >
-                    {INTEGRATION_LABEL[entry.integration]}
-                    <div style={{ color: theme.textDim, fontSize: '9px' }}>{entry.source}</div>
-                  </div>
-                </li>
-              ))}
+                    <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+                      <span style={{ color: theme.text, fontSize: '12px' }}>{entry.name}</span>{' '}
+                      <span style={{ color: theme.textDim, fontSize: '10px' }}>
+                        {entry.family === 'environment' ? 'environment' : 'runtime layer'}
+                      </span>
+                      <div style={{ color: theme.textMuted, fontSize: '10px', marginTop: '2px' }}>
+                        {entry.visibilityReason}
+                      </div>
+                      {entry.declaredVisibility && entry.declaredVisibility !== current && (
+                        <div style={{ color: theme.textDim, fontSize: '9px', marginTop: '2px' }}>
+                          declared: {GROUP_LABEL[entry.declaredVisibility].toLowerCase()}
+                        </div>
+                      )}
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'flex-end',
+                        gap: '5px',
+                      }}
+                    >
+                      <div
+                        style={{
+                          color: INTEGRATION_TONE[entry.integration],
+                          fontSize: '10px',
+                          whiteSpace: 'nowrap',
+                          textAlign: 'right',
+                        }}
+                      >
+                        {INTEGRATION_LABEL[entry.integration]}
+                        <div style={{ color: theme.textDim, fontSize: '9px' }}>{entry.source}</div>
+                      </div>
+                      <div
+                        role="group"
+                        aria-label={`Visibility for ${entry.name}`}
+                        style={{
+                          display: 'inline-flex',
+                          border: `1px solid ${theme.border}`,
+                          borderRadius: theme.radiusPill,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {GROUP_ORDER.map((option) => {
+                          const active = current === option;
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => onVisibilityChange?.(entry.id, option)}
+                              style={{
+                                background: active ? theme.accent : 'transparent',
+                                color: active ? theme.bg : theme.textMuted,
+                                border: 'none',
+                                padding: '3px 8px',
+                                fontSize: '9px',
+                                letterSpacing: '0.04em',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {VISIBILITY_LABEL[option]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         );
@@ -216,7 +313,7 @@ export function EntityBodyPanel({
 
       <div style={{ marginTop: '10px', color: theme.textDim, fontSize: '9px' }}>
         {data?.contract ?? 'omega.entity.body.visibility.v1'} · declaration, not observation ·
-        nothing here executes
+        toggles are saved in the local ledger · nothing here executes
       </div>
     </section>
   );
