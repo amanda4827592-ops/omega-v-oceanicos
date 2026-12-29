@@ -93,3 +93,5 @@ Before merging any change on an `agent/<platform>/<task>` branch:
 ```bash
 pnpm build && pnpm typecheck && pnpm test:web && pnpm smoke:api && pnpm validate:swarm
 ```
+
+`POST /v1/house/body/attest` recomputes the current House fold and Taproot verdict. It returns `202 STAGED_ONLY` only when both are verified; unknown evidence returns `503`, divergence returns `422`. The SHA-256 receipt candidate is response-only (`NOT_PERSISTED`), execution remains `NOT_EXECUTED`, and a separate human approval is required before any ledger write. This route adds no approval or commit endpoint, so it cannot write the ledger.
