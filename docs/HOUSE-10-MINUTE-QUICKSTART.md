@@ -82,6 +82,7 @@ node bin/oceanicos.mjs stream
 - **Presence AI, Voice Bridge (432–741 Hz) & Live Stream:** `http://127.0.0.1:3000/?presence=1` (or click `⚡ Presence AI`)
 - **Real-Time Reality Browser & Tool Dock:** `http://127.0.0.1:3000/?browser=1` (or click `🌐 Reality Browser`)
 - **Project Belville Continuity Terminal:** `http://127.0.0.1:3000/?terminal=belville` (or `http://127.0.0.1:3001/`)
+- **Standalone Glober Mirror-Water Horizon:** `http://127.0.0.1:3000/Glober/index.html` — bounded read-only GET probes and allowlisted `/house`, `/dav`, `/sync`, `/async` commands. External `@mcp`/`@github` actions remain `NOT_EXECUTED`; offline or inconclusive limbs remain `UNKNOWN`. A static page response does not establish live House health.
 
 ---
 
