@@ -4242,6 +4242,22 @@
       "tests_passed": true,
       "evidence_hash": "0e6d2df514469a22ebf8ba02a1586fd37218cac0dffb985496388cf9c4e2c04d",
       "next_delta": "Human-review the water|oil compression. A single-basin cycle stays UNKNOWN for the pair. Money is excluded. Full pnpm test and pnpm dev:house were not run. Do not merge from this node."
+    },
+    {
+      "timestamp": "2026-12-29T15:41:47Z",
+      "agent_id": "copilot",
+      "branch": "agent/copilot/ambient-horizon-async-sync-ui",
+      "status": "VERIFIED",
+      "files_touched": [
+        "apps/web/package.json",
+        "apps/web/public/Glober/index.html",
+        "public/Glober/index.html",
+        "apps/web/src/__tests__/dom/GloberAmbientHorizon.test.tsx",
+        "kai_ledger.json"
+      ],
+      "tests_passed": true,
+      "evidence_hash": "7276e4024293d176b463dbb5f5fc251e049a72e8c38083f0ac13bae64a78b543",
+      "next_delta": "Human review and explicit authorization to publish this worker branch and open a pull request; merge and deployment remain separately gated."
     }
   ]
 }
