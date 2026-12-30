@@ -236,6 +236,116 @@
   line-height: 1.6;
 }
 
+.oneui-taproot-mirror {
+  display: grid;
+  gap: 12px;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  border-radius: 14px;
+  padding: clamp(13px, 2vw, 18px);
+  background: rgba(8, 24, 38, 0.62);
+}
+
+.oneui-taproot-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oneui-taproot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oneui-taproot-heading h3 {
+  margin: 6px 0 0;
+  color: #e8f4f4;
+  font-size: 15px;
+}
+
+.oneui-taproot-refresh {
+  min-height: 30px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 999px;
+  padding: 6px 9px;
+  color: #a7dce0;
+  background: rgba(3, 10, 16, 0.5);
+  font: 8px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+}
+
+.oneui-taproot-refresh:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 3px;
+}
+
+.oneui-taproot-refresh:disabled {
+  color: #71838a;
+  cursor: not-allowed;
+}
+
+.oneui-taproot-status {
+  border: 1px solid rgba(148, 180, 193, 0.22);
+  border-radius: 999px;
+  padding: 6px 9px;
+  color: #9eb4bd;
+  font: 9px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.oneui-taproot-status-verified {
+  border-color: rgba(0, 229, 255, 0.36);
+  color: #00e5ff;
+}
+
+.oneui-taproot-status-unknown {
+  border-color: rgba(255, 77, 109, 0.36);
+  color: #ff9aab;
+}
+
+.oneui-taproot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.oneui-taproot-cell {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  border: 1px solid rgba(19, 59, 92, 0.76);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(3, 10, 16, 0.48);
+}
+
+.oneui-taproot-cell > span {
+  color: #839daa;
+  font: 8px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+}
+
+.oneui-taproot-cell strong,
+.oneui-taproot-cell code {
+  color: #d7e9eb;
+  font: 10px/1.5 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.oneui-taproot-note,
+.oneui-taproot-boundary {
+  margin: 0;
+  color: #9eb4bd;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.oneui-taproot-boundary {
+  color: #ffcf5c;
+  font: 8px/1.6 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .oneui-workspace {
   display: grid;
   gap: 16px;
